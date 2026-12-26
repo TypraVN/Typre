@@ -392,4 +392,26 @@ export const jsonMedium = defineSnippets('json', 'json-med', [
   { "language": "javascript", "short": 61, "medium": 60, "long": 60 },
   { "language": "rust", "short": 51, "medium": 50, "long": 50 }
 ]`,
+  `{
+  "type": "Feature",
+  "geometry": { "type": "Point", "coordinates": [151.2093, -33.8688] },
+  "properties": { "name": "Sydney" }
+}`,
+  `{
+  "query": "query User($id: ID!) { user(id: $id) { name wpm } }",
+  "variables": { "id": "42" },
+  "operationName": "User"
+}`,
+  `{
+  "require": { "php": "^8.3", "laravel/framework": "^12.0" },
+  "autoload": { "psr-4": { "App\\\\": "app/" } }
+}`,
+  `{
+  "mcpServers": {
+    "files": {
+      "command": "npx",
+      "args": ["-y", "file-server", "./docs"]
+    }
+  }
+}`,
 ])

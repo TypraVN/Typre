@@ -287,4 +287,22 @@ public class ScoreService {
 public ResponseEntity<String> notFound(EntityNotFoundException e) {
     return ResponseEntity.status(404).body(e.getMessage());
 }`,
+  `try (var statement = connection.prepareStatement(sql)) {
+    statement.setString(1, language);
+    statement.setInt(2, wpm);
+    statement.executeUpdate();
+}`,
+  `@ParameterizedTest
+@CsvSource({"87, 87", "42, 42", "0, 0"})
+void parsesWpm(String raw, int expected) {
+    assertEquals(expected, Score.parse(raw));
+}`,
+  `CompletableFuture<Integer> total = loadScores(userId)
+    .thenCombine(loadBonus(userId), Integer::sum)
+    .orTimeout(2, TimeUnit.SECONDS)
+    .exceptionally(error -> 0);`,
+  `sealed interface Shape permits Circle, Square {}
+
+record Circle(double radius) implements Shape {}
+record Square(double side) implements Shape {}`,
 ])

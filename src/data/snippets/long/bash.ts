@@ -770,4 +770,58 @@ END {
     }
 }
 ' scores.csv | sort -k3 -rn`,
+  `#!/usr/bin/env bash
+set -euo pipefail
+
+namespace="\${1:?usage: restart.sh <namespace>}"
+
+kubectl get deploy -n "$namespace" -o name |
+while read -r deploy; do
+    echo "restarting $deploy"
+    kubectl rollout restart "$deploy" -n "$namespace"
+    kubectl rollout status "$deploy" -n "$namespace" --timeout=90s
+done`,
+  `cat > /etc/systemd/system/worker.service <<'EOF'
+[Unit]
+Description=Queue worker
+After=network-online.target
+
+[Service]
+ExecStart=/opt/worker/bin/run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable --now worker.service`,
+  `max_jobs=4
+
+compress() {
+    gzip -9 --keep "$1" && echo "done: $1"
+}
+
+for file in logs/*.log; do
+    while (( $(jobs -rp | wc -l) >= max_jobs )); do
+        wait -n
+    done
+    compress "$file" &
+done
+
+wait
+echo "all files compressed"`,
+  `lock=/tmp/nightly.lock
+exec 9> "$lock"
+
+if ! flock -n 9; then
+    echo "another run is still active" >&2
+    exit 1
+fi
+
+started=$(date +%s)
+pg_dump "$DATABASE_URL" | gzip > "backup-$(date +%F).sql.gz"
+find . -name 'backup-*.sql.gz' -mtime +14 -delete
+echo "finished in $(( $(date +%s) - started ))s"`,
 ])

@@ -862,4 +862,52 @@ npm run build</code></pre>
         drawn as zeroes.
     </p>
 </article>`,
+  `<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{
+        "@type": "Question",
+        "name": "Is it free?",
+        "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, every language is free."
+        }
+    }]
+}
+</script>`,
+  `<user-card>
+    <template shadowrootmode="open">
+        <style>
+            :host { display: block; padding: 1rem; }
+        </style>
+        <h2><slot name="name">Guest</slot></h2>
+        <slot></slot>
+    </template>
+    <span slot="name">Ada</span>
+    <p>Joined in 2026</p>
+</user-card>`,
+  `<div role="tablist" aria-label="Results">
+    <button role="tab" id="tab-chart" aria-controls="chart"
+        aria-selected="true">Chart</button>
+    <button role="tab" id="tab-table" aria-controls="table"
+        aria-selected="false" tabindex="-1">Table</button>
+</div>
+<div role="tabpanel" id="chart" aria-labelledby="tab-chart">
+    <p>Speed over time</p>
+</div>
+<div role="tabpanel" id="table" aria-labelledby="tab-table" hidden>
+    <p>All runs</p>
+</div>`,
+  `<form method="post" action="/checkout">
+    <label for="name">Name on card</label>
+    <input id="name" name="name" autocomplete="cc-name" required>
+
+    <label for="number">Card number</label>
+    <input id="number" name="number" inputmode="numeric"
+        autocomplete="cc-number" pattern="[0-9 ]{13,19}" required>
+
+    <p id="hint">We never store your card.</p>
+    <button type="submit" aria-describedby="hint">Pay now</button>
+</form>`,
 ])

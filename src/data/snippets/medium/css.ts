@@ -393,4 +393,37 @@ body {
     view-transition-name: caret;
     contain: layout paint;
 }`,
+  `@property --angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+.ring {
+    background: conic-gradient(from var(--angle), red, blue);
+}`,
+  `.gallery {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+}
+
+.gallery > img {
+    scroll-snap-align: center;
+}`,
+  `.tooltip {
+    position: absolute;
+    position-anchor: --trigger;
+    top: anchor(bottom);
+    left: anchor(center);
+    translate: -50% 8px;
+}`,
+  `.dialog {
+    opacity: 1;
+    transition: opacity 200ms, display 200ms allow-discrete;
+
+    @starting-style {
+        opacity: 0;
+    }
+}`,
 ])

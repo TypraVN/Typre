@@ -198,4 +198,16 @@ kubectl apply -f deploy.yaml --namespace "\${NAMESPACE:-default}"`,
 [[ "$reply" =~ ^[Yy]$ ]] || exit 0`,
   `duration=$SECONDS
 printf 'done in %dm %ds\\n' "$(( duration / 60 ))" "$(( duration % 60 ))"`,
+  `kubectl get pods -n web --field-selector=status.phase!=Running
+kubectl logs deploy/api -n web --since=10m | grep -i error`,
+  `kubectl set image deploy/api api="registry.local/api:$tag"
+kubectl rollout status deploy/api --timeout=120s ||
+    kubectl rollout undo deploy/api`,
+  `declare -A ports=([web]=8080 [api]=3000 [db]=5432)
+for name in "\${!ports[@]}"; do
+    printf '%-6s %s\\n' "$name" "\${ports[$name]}"
+done`,
+  `entry="0 3 * * * /opt/scripts/backup.sh"
+( crontab -l 2>/dev/null | grep -vF backup.sh; echo "$entry" ) |
+    crontab -`,
 ])

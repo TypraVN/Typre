@@ -889,4 +889,62 @@ export function toUserId(raw: string): UserId {
 export function findRun(runs: Map<RunId, Run>, id: RunId): Run | undefined {
     return runs.get(id);
 }`,
+  `type Method = (this: unknown, ...args: unknown[]) => unknown;
+
+function logged(target: Method, context: ClassMethodDecoratorContext) {
+    const name = String(context.name);
+
+    return function (this: unknown, ...args: unknown[]) {
+        console.log(\`-> \${name}\`, args);
+        const result = target.apply(this, args);
+        console.log(\`<- \${name}\`, result);
+        return result;
+    };
+}`,
+  `class TempFile implements AsyncDisposable {
+    constructor(readonly path: string) {}
+
+    async write(text: string): Promise<void> {
+        await writeFile(this.path, text, "utf8");
+    }
+
+    async [Symbol.asyncDispose](): Promise<void> {
+        await rm(this.path, { force: true });
+    }
+}
+
+async function exportReport(rows: string[]): Promise<void> {
+    await using file = new TempFile("/tmp/report.csv");
+    await file.write(rows.join("\\n"));
+    await upload(file.path);
+}`,
+  `describe("parseScore", () => {
+    it.each([
+        ["87", 87],
+        [" 42 ", 42],
+        ["0", 0],
+    ])("parses %j", (raw, expected) => {
+        expect(parseScore(raw)).toBe(expected);
+    });
+
+    it("rejects text that is not a number", () => {
+        expect(() => parseScore("fast")).toThrow(RangeError);
+    });
+});`,
+  `type DeepReadonly<T> = T extends (...args: never[]) => unknown
+    ? T
+    : T extends object
+      ? { readonly [K in keyof T]: DeepReadonly<T[K]> }
+      : T;
+
+function deepFreeze<T extends object>(value: T): DeepReadonly<T> {
+    for (const key of Reflect.ownKeys(value)) {
+        const child = (value as Record<PropertyKey, unknown>)[key];
+        if (typeof child === "object" && child !== null) {
+            deepFreeze(child);
+        }
+    }
+
+    return Object.freeze(value) as DeepReadonly<T>;
+}`,
 ])

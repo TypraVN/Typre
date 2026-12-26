@@ -1021,4 +1021,67 @@ public void append(String line) {
 
     return merged;
 }`,
+  `List<Score> findTop(Connection connection, String language)
+        throws SQLException {
+    String sql = """
+        select name, wpm from scores
+        where language = ? order by wpm desc limit 10
+        """;
+    var scores = new ArrayList<Score>();
+
+    try (var statement = connection.prepareStatement(sql)) {
+        statement.setString(1, language);
+        try (ResultSet rows = statement.executeQuery()) {
+            while (rows.next()) {
+                scores.add(new Score(rows.getString(1), rows.getInt(2)));
+            }
+        }
+    }
+    return scores;
+}`,
+  `void transfer(Connection db, long from, long to, int amount)
+        throws SQLException {
+    db.setAutoCommit(false);
+
+    try {
+        updateBalance(db, from, -amount);
+        updateBalance(db, to, amount);
+        db.commit();
+    } catch (SQLException e) {
+        db.rollback();
+        throw e;
+    } finally {
+        db.setAutoCommit(true);
+    }
+}`,
+  `class ScoreServiceTest {
+    private final ScoreRepository repository = mock(ScoreRepository.class);
+    private final ScoreService service = new ScoreService(repository);
+
+    @Test
+    void rejectsImpossibleSpeed() {
+        var score = new Score("rust", 900);
+
+        assertThrows(IllegalArgumentException.class,
+            () -> service.save(score));
+        verify(repository, never()).insert(any());
+    }
+}`,
+  `class BoundedBuffer<T> {
+    private final Queue<T> items = new ArrayDeque<>();
+    private final Lock lock = new ReentrantLock();
+    private final Condition notEmpty = lock.newCondition();
+
+    T take() throws InterruptedException {
+        lock.lock();
+        try {
+            while (items.isEmpty()) {
+                notEmpty.await();
+            }
+            return items.remove();
+        } finally {
+            lock.unlock();
+        }
+    }
+}`,
 ])

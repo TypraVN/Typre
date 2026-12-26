@@ -335,4 +335,25 @@ export default async function Page({ params }: Props) {
     title: "Typre",
     description: "Typing practice on real code",
 };`,
+  `type ElementOf<T> = T extends readonly (infer U)[] ? U : never;
+type Resolved<T> = T extends Promise<infer U> ? Resolved<U> : T;
+
+type Row = ElementOf<Resolved<ReturnType<typeof loadRows>>>;`,
+  `type EventName<T extends string> = \`on\${Capitalize<T>}\`;
+
+type Handlers<T> = {
+    [K in keyof T & string as EventName<K>]?: (value: T[K]) => void;
+};`,
+  `const ScoreSchema = z.object({
+    language: z.string().min(1),
+    wpm: z.number().int().positive().max(300),
+});
+
+type Score = z.infer<typeof ScoreSchema>;`,
+  `function assertDefined<T>(
+    value: T | null | undefined,
+    name: string,
+): asserts value is T {
+    if (value == null) throw new Error(\`\${name} is missing\`);
+}`,
 ])

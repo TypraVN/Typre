@@ -1054,4 +1054,67 @@ impl Debouncer {
         }));
     }
 }`,
+  `macro_rules! hashmap {
+    ($($key:expr => $value:expr),* $(,)?) => {{
+        let mut map = ::std::collections::HashMap::new();
+        $(map.insert($key, $value);)*
+        map
+    }};
+}
+
+fn main() {
+    let ports = hashmap! {
+        "http" => 80,
+        "https" => 443,
+    };
+    println!("{}", ports["https"]);
+}`,
+  `fn split_at_mut<T>(slice: &mut [T], mid: usize) -> (&mut [T], &mut [T]) {
+    let len = slice.len();
+    let ptr = slice.as_mut_ptr();
+    assert!(mid <= len);
+
+    // SAFETY: the two halves never overlap and stay in bounds.
+    unsafe {
+        (
+            std::slice::from_raw_parts_mut(ptr, mid),
+            std::slice::from_raw_parts_mut(ptr.add(mid), len - mid),
+        )
+    }
+}`,
+  `struct RingBuffer<T, const N: usize> {
+    items: [Option<T>; N],
+    next: usize,
+}
+
+impl<T, const N: usize> RingBuffer<T, N> {
+    fn new() -> Self {
+        Self { items: std::array::from_fn(|_| None), next: 0 }
+    }
+
+    fn push(&mut self, item: T) -> Option<T> {
+        let old = self.items[self.next].replace(item);
+        self.next = (self.next + 1) % N;
+        old
+    }
+}`,
+  `struct Parser<'a> {
+    rest: &'a str,
+}
+
+impl<'a> Parser<'a> {
+    fn new(input: &'a str) -> Self {
+        Self { rest: input.trim_start() }
+    }
+
+    fn word(&mut self) -> Option<&'a str> {
+        if self.rest.is_empty() {
+            return None;
+        }
+        let end = self.rest.find(' ').unwrap_or(self.rest.len());
+        let (word, rest) = self.rest.split_at(end);
+        self.rest = rest.trim_start();
+        Some(word)
+    }
+}`,
 ])

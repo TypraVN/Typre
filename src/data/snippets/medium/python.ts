@@ -353,4 +353,26 @@ print(df.groupby("language")["wpm"].mean().round(1))`,
 daily = df.pivot_table(index="day", columns="language", values="wpm", aggfunc="mean")`,
   `merged = scores.merge(users, left_on="user_id", right_on="id", how="left")
 merged = merged.dropna(subset=["name"]).sort_values("wpm", ascending=False)`,
+  `import numpy as np
+
+wpm = np.array([62, 71, 58, 90, 84])
+z = (wpm - wpm.mean()) / wpm.std()
+print(np.round(z, 2), wpm[z > 1])`,
+  `grid = np.arange(12).reshape(3, 4)
+print(grid.sum(axis=0), grid[:, 1:3])
+
+mask = grid % 2 == 0
+grid[mask] = 0`,
+  `@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [("87", 87), (" 42 ", 42), ("0", 0)],
+)
+def test_parse_wpm(raw, expected):
+    assert parse_wpm(raw) == expected`,
+  `logger = logging.getLogger(__name__)
+
+try:
+    sync_scores(user_id)
+except TimeoutError:
+    logger.exception("sync failed for user %s", user_id)`,
 ])

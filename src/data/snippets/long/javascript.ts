@@ -1028,4 +1028,72 @@ async function search(term) {
     build();
     return result;
 }`,
+  `function connect(url, onMessage) {
+    let attempt = 0;
+    let socket;
+
+    function open() {
+        socket = new WebSocket(url);
+        socket.onopen = () => (attempt = 0);
+        socket.onmessage = (event) => onMessage(JSON.parse(event.data));
+        socket.onclose = () => {
+            const delay = Math.min(1000 * 2 ** attempt++, 30000);
+            setTimeout(open, delay);
+        };
+    }
+
+    open();
+    return (message) => socket.send(JSON.stringify(message));
+}`,
+  `function openDatabase(name, version) {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(name, version);
+
+        request.onupgradeneeded = () => {
+            const db = request.result;
+            const store = db.createObjectStore("runs", { keyPath: "id" });
+            store.createIndex("byDate", "createdAt");
+        };
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}`,
+  `import { describe, it, mock } from "node:test";
+import assert from "node:assert/strict";
+import { debounce } from "./debounce.js";
+
+describe("debounce", () => {
+    it("runs once after the last call", (t) => {
+        t.mock.timers.enable({ apis: ["setTimeout"] });
+        const fn = mock.fn();
+        const debounced = debounce(fn, 100);
+
+        debounced("a");
+        debounced("b");
+        t.mock.timers.tick(100);
+
+        assert.equal(fn.mock.callCount(), 1);
+        assert.deepEqual(fn.mock.calls[0].arguments, ["b"]);
+    });
+});`,
+  `async function readLines(url, onLine) {
+    const response = await fetch(url);
+    const reader = response.body
+        .pipeThrough(new TextDecoderStream())
+        .getReader();
+    let buffer = "";
+
+    while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        buffer += value;
+        const lines = buffer.split("\\n");
+        buffer = lines.pop();
+        lines.forEach(onLine);
+    }
+
+    if (buffer) onLine(buffer);
+}`,
 ])

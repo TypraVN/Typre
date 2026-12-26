@@ -285,4 +285,21 @@ npm run build</code></pre>`,
   `<template x-for="score in scores" :key="score.id">
     <li x-text="score.wpm"></li>
 </template>`,
+  `<button popovertarget="menu">Options</button>
+<div id="menu" popover>
+    <a href="/profile">Profile</a>
+    <a href="/logout">Log out</a>
+</div>`,
+  `<canvas id="chart" width="640" height="320" role="img" aria-label="Weekly speed">
+    <p>Average speed this week: 72 wpm.</p>
+</canvas>`,
+  `<label for="disk">Disk usage</label>
+<meter id="disk" min="0" max="100" low="60" high="85" value="72">72%</meter>
+<progress max="100" value="40">40%</progress>`,
+  `<iframe
+    src="https://example.com/embed/42"
+    title="Product demo"
+    loading="lazy"
+    sandbox="allow-scripts"
+></iframe>`,
 ])

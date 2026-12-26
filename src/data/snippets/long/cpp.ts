@@ -1198,4 +1198,64 @@ std::expected<T, std::string> parseNumber(std::string_view text) {
         std::swap(items[start], items[i]);
     }
 }`,
+  `struct Task {
+    struct promise_type {
+        Task get_return_object() { return {}; }
+        std::suspend_never initial_suspend() { return {}; }
+        std::suspend_never final_suspend() noexcept { return {}; }
+        void return_void() {}
+        void unhandled_exception() { std::terminate(); }
+    };
+};
+
+Task greet() {
+    std::cout << "before\\n";
+    co_await std::suspend_never{};
+    std::cout << "after\\n";
+}`,
+  `std::generator<std::uint64_t> fibonacci() {
+    std::uint64_t a = 0;
+    std::uint64_t b = 1;
+
+    while (true) {
+        co_yield a;
+        a = std::exchange(b, a + b);
+    }
+}
+
+int main() {
+    for (auto n : fibonacci() | std::views::take(10)) {
+        std::println("{}", n);
+    }
+}`,
+  `class SpinLock {
+public:
+    void lock() noexcept {
+        while (flag_.test_and_set(std::memory_order_acquire)) {
+            flag_.wait(true, std::memory_order_relaxed);
+        }
+    }
+
+    void unlock() noexcept {
+        flag_.clear(std::memory_order_release);
+        flag_.notify_one();
+    }
+
+private:
+    std::atomic_flag flag_;
+};`,
+  `TEST(ScoreTest, SortsFastestFirst) {
+    std::vector<Score> scores{{"ann", 62}, {"bo", 91}, {"cy", 74}};
+
+    sort_scores(scores);
+
+    ASSERT_EQ(scores.size(), 3u);
+    EXPECT_EQ(scores.front().name, "bo");
+    EXPECT_EQ(scores.back().name, "ann");
+}
+
+TEST(ScoreTest, HandlesEmptyList) {
+    std::vector<Score> scores;
+    EXPECT_NO_THROW(sort_scores(scores));
+}`,
 ])

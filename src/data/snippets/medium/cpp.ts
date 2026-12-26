@@ -294,4 +294,24 @@ sessions.push_back(std::move(session));`,
 for (const auto& word : words) {
     ++counts[word];
 }`,
+  `Task<int> total(Client& client) {
+    int a = co_await client.fetch(1);
+    int b = co_await client.fetch(2);
+    co_return a + b;
+}`,
+  `std::generator<int> evens(int limit) {
+    for (int i = 0; i <= limit; i += 2) {
+        co_yield i;
+    }
+}`,
+  `std::expected<int, std::string> parse(std::string_view text) {
+    int value = 0;
+    auto [_, ec] = std::from_chars(text.begin(), text.end(), value);
+    if (ec != std::errc{}) return std::unexpected("not a number");
+    return value;
+}`,
+  `auto area = std::visit(overloaded{
+    [](const Circle& c) { return 3.14159 * c.r * c.r; },
+    [](const Square& s) { return s.side * s.side; },
+}, shape);`,
 ])

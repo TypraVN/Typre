@@ -1039,4 +1039,59 @@ func buildTree(rows []*Node) []*Node {
 
     return groups
 }`,
+  `func withLogging(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        start := time.Now()
+        next.ServeHTTP(w, r)
+
+        slog.Info("request",
+            "method", r.Method,
+            "path", r.URL.Path,
+            "duration", time.Since(start),
+        )
+    })
+}`,
+  `//go:embed templates/*.html
+var files embed.FS
+
+var pages = template.Must(template.ParseFS(files, "templates/*.html"))
+
+func home(w http.ResponseWriter, r *http.Request) {
+    data := struct{ Title string }{Title: "Leaderboard"}
+
+    if err := pages.ExecuteTemplate(w, "home.html", data); err != nil {
+        slog.Error("render failed", "err", err)
+        http.Error(w, "render failed", http.StatusInternalServerError)
+    }
+}`,
+  `func TestHealth(t *testing.T) {
+    req := httptest.NewRequest(http.MethodGet, "/health", nil)
+    rec := httptest.NewRecorder()
+
+    health(rec, req)
+
+    if rec.Code != http.StatusOK {
+        t.Fatalf("status = %d, want 200", rec.Code)
+    }
+    if got := rec.Body.String(); got != "ok" {
+        t.Errorf("body = %q, want ok", got)
+    }
+}`,
+  `func transfer(ctx context.Context, db *sql.DB, from, to, amount int) error {
+    tx, err := db.BeginTx(ctx, nil)
+    if err != nil {
+        return err
+    }
+    defer tx.Rollback()
+
+    const query = "update accounts set balance = balance + $1 where id = $2"
+    if _, err := tx.ExecContext(ctx, query, -amount, from); err != nil {
+        return fmt.Errorf("debit: %w", err)
+    }
+    if _, err := tx.ExecContext(ctx, query, amount, to); err != nil {
+        return fmt.Errorf("credit: %w", err)
+    }
+
+    return tx.Commit()
+}`,
 ])

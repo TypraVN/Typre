@@ -292,4 +292,31 @@ struct Score {
     user_id: Uuid,
     wpm: u32,
 }`,
+  `macro_rules! square {
+    ($x:expr) => {{
+        let value = $x;
+        value * value
+    }};
+}`,
+  `impl Drop for TempDir {
+    fn drop(&mut self) {
+        if let Err(e) = std::fs::remove_dir_all(&self.path) {
+            eprintln!("cleanup failed: {e}");
+        }
+    }
+}`,
+  `struct Matrix<const R: usize, const C: usize> {
+    cells: [[f64; C]; R],
+}
+
+fn sum<const N: usize>(values: [i32; N]) -> i32 {
+    values.iter().sum()
+}`,
+  `let mut value = 10;
+let ptr = &raw mut value;
+
+// SAFETY: ptr points to a live, aligned i32.
+unsafe {
+    *ptr += 1;
+}`,
 ])

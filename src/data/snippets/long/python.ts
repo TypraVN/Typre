@@ -884,4 +884,63 @@ class Score:
 
     walk(0, [], target)
     return found`,
+  `import numpy as np
+
+
+def moving_average(values, window):
+    weights = np.ones(window) / window
+    return np.convolve(values, weights, mode="valid")
+
+
+def fit_line(x, y):
+    design = np.column_stack([x, np.ones(len(x))])
+    solution, *_ = np.linalg.lstsq(design, y, rcond=None)
+    slope, intercept = solution
+    return slope, intercept`,
+  `class Score(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    language = models.CharField(max_length=20)
+    wpm = models.PositiveSmallIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-wpm", "created_at"]
+        indexes = [models.Index(fields=["language", "-wpm"])]
+
+    def __str__(self):
+        return f"{self.user} {self.language} {self.wpm}"`,
+  `from typing import Protocol
+
+
+class Storage(Protocol):
+    def load(self, key: str) -> bytes | None: ...
+    def save(self, key: str, data: bytes) -> None: ...
+
+
+class MemoryStorage:
+    def __init__(self) -> None:
+        self._items: dict[str, bytes] = {}
+
+    def load(self, key: str) -> bytes | None:
+        return self._items.get(key)
+
+    def save(self, key: str, data: bytes) -> None:
+        self._items[key] = data`,
+  `async def crawl(urls, limit=5):
+    queue = asyncio.Queue()
+    results = {}
+
+    for url in urls:
+        queue.put_nowait(url)
+
+    async def worker():
+        while not queue.empty():
+            url = queue.get_nowait()
+            results[url] = await fetch(url)
+
+    async with asyncio.TaskGroup() as group:
+        for _ in range(limit):
+            group.create_task(worker())
+
+    return results`,
 ])

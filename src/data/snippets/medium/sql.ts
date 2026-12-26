@@ -287,4 +287,25 @@ order by week;`,
     payload jsonb not null default '{}',
     created_at timestamptz not null default now()
 );`,
+  `merge into stock as s
+using deliveries as d on s.sku = d.sku
+when matched then
+    update set quantity = s.quantity + d.quantity
+when not matched then
+    insert (sku, quantity) values (d.sku, d.quantity);`,
+  `select title
+from articles
+where search @@ websearch_to_tsquery('english', 'typing speed')
+order by ts_rank(search, to_tsquery('english', 'typing')) desc;`,
+  `create table logs (
+    id bigint not null,
+    created_at date not null
+) partition by range (created_at);
+
+create table logs_2027 partition of logs
+    for values from ('2027-01-01') to ('2028-01-01');`,
+  `create trigger scores_touch
+before update on scores
+for each row
+execute function touch_updated_at();`,
 ])

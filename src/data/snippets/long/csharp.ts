@@ -915,4 +915,63 @@ builder.Services.Configure<LeaderboardOptions>(
         }
     }
 }`,
+  `var channel = Channel.CreateBounded<Job>(100);
+
+var producer = Task.Run(async () =>
+{
+    foreach (var job in jobs)
+    {
+        await channel.Writer.WriteAsync(job);
+    }
+    channel.Writer.Complete();
+});
+
+await foreach (var job in channel.Reader.ReadAllAsync())
+{
+    await HandleAsync(job);
+}
+
+await producer;`,
+  `public sealed class CleanupService(ILogger<CleanupService> logger)
+    : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken token)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromHours(1));
+
+        while (await timer.WaitForNextTickAsync(token))
+        {
+            var removed = await RemoveExpiredAsync(token);
+            logger.LogInformation("Removed {Count} rows", removed);
+        }
+    }
+}`,
+  `public class ScoreServiceTests
+{
+    private readonly Mock<IScoreRepository> _repo = new();
+
+    [Fact]
+    public async Task Save_RejectsImpossibleSpeed()
+    {
+        var service = new ScoreService(_repo.Object);
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => service.SaveAsync(new Score("rust", 900)));
+
+        _repo.Verify(r => r.AddAsync(It.IsAny<Score>()), Times.Never);
+    }
+}`,
+  `public readonly record struct Money(decimal Amount, string Currency)
+{
+    public static Money operator +(Money a, Money b)
+    {
+        if (a.Currency != b.Currency)
+        {
+            throw new InvalidOperationException("currency mismatch");
+        }
+        return a with { Amount = a.Amount + b.Amount };
+    }
+
+    public override string ToString() => $"{Amount:N2} {Currency}";
+}`,
 ])

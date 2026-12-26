@@ -881,4 +881,64 @@ export const jsonLong = defineSnippets('json', 'json-long', [
     }
   ]
 }`,
+  `{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug tests",
+      "type": "node",
+      "request": "launch",
+      "program": "\${workspaceFolder}/scripts/test.mjs",
+      "args": ["--watch"],
+      "env": { "NODE_ENV": "test" },
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ]
+}`,
+  `{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadUploads",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:ListBucket"],
+      "Resource": [
+        "arn:aws:s3:::uploads",
+        "arn:aws:s3:::uploads/*"
+      ],
+      "Condition": { "Bool": { "aws:SecureTransport": "true" } }
+    }
+  ]
+}`,
+  `{
+  "resource": {
+    "aws_instance": {
+      "web": {
+        "ami": "\${data.aws_ami.ubuntu.id}",
+        "instance_type": "t3.micro",
+        "tags": { "Name": "web", "Env": "staging" }
+      }
+    }
+  },
+  "output": {
+    "web_ip": { "value": "\${aws_instance.web.public_ip}" }
+  }
+}`,
+  `{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "Loop trail", "km": 4.2 },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [105.8342, 21.0278],
+          [105.8412, 21.0301],
+          [105.8342, 21.0278]
+        ]
+      }
+    }
+  ]
+}`,
 ])

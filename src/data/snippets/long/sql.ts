@@ -708,4 +708,59 @@ left join scores s
     and s.user_id = $1
 group by d.day
 order by d.day;`,
+  `merge into customers as c
+using staged_customers as s
+    on c.email = s.email
+when matched and s.deleted then
+    delete
+when matched then
+    update set
+        name = s.name,
+        updated_at = now()
+when not matched and not s.deleted then
+    insert (email, name, created_at)
+    values (s.email, s.name, now());`,
+  `create or replace function log_price_change()
+returns trigger
+language plpgsql
+as $$
+begin
+    if new.price is distinct from old.price then
+        insert into price_history (product_id, old_price, new_price)
+        values (old.id, old.price, new.price);
+    end if;
+
+    return new;
+end;
+$$;`,
+  `alter table articles
+add column search tsvector generated always as (
+    setweight(to_tsvector('english', title), 'A') ||
+    setweight(to_tsvector('english', body), 'B')
+) stored;
+
+create index articles_search_idx
+on articles using gin (search);
+
+select title, ts_headline('english', body, query) as preview
+from articles, to_tsquery('english', 'index & scan') as query
+where search @@ query
+limit 10;`,
+  `begin;
+
+with next_job as (
+    select id
+    from jobs
+    where status = 'queued'
+    order by created_at
+    for update skip locked
+    limit 1
+)
+update jobs
+set status = 'running', started_at = now()
+from next_job
+where jobs.id = next_job.id
+returning jobs.id, jobs.payload;
+
+commit;`,
 ])

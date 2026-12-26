@@ -382,4 +382,32 @@ go func() {
         log.Fatal(err)
     }
 }()`,
+  `logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+
+logger.Info("score saved",
+    slog.String("language", "go"),
+    slog.Int("wpm", 87),
+)`,
+  `//go:embed static/*
+var static embed.FS
+
+func assets() http.Handler {
+    return http.FileServerFS(static)
+}`,
+  `g, ctx := errgroup.WithContext(ctx)
+for _, url := range urls {
+    g.Go(func() error {
+        return fetch(ctx, url)
+    })
+}
+return g.Wait()`,
+  `func Backward[T any](items []T) iter.Seq[T] {
+    return func(yield func(T) bool) {
+        for i := len(items) - 1; i >= 0; i-- {
+            if !yield(items[i]) {
+                return
+            }
+        }
+    }
+}`,
 ])

@@ -323,4 +323,25 @@ builder.Services.AddAuthentication().AddJwtBearer();`,
     await db.SaveChangesAsync();
     return Results.Created("/api/scores", dto);
 });`,
+  `[Theory]
+[InlineData("87", 87)]
+[InlineData(" 42 ", 42)]
+public void Parse_ReturnsWpm(string raw, int expected)
+{
+    Assert.Equal(expected, Score.Parse(raw));
+}`,
+  `public event EventHandler<ScoreEventArgs>? ScoreSaved;
+
+protected virtual void OnScoreSaved(Score score) =>
+    ScoreSaved?.Invoke(this, new ScoreEventArgs(score));`,
+  `ReadOnlySpan<char> line = "rust,92,98";
+int comma = line.IndexOf(',');
+
+var language = line[..comma];
+var rest = line[(comma + 1)..];`,
+  `public static T Max<T>(IEnumerable<T> items)
+    where T : IComparable<T>
+{
+    return items.Aggregate((a, b) => a.CompareTo(b) >= 0 ? a : b);
+}`,
 ])

@@ -375,4 +375,25 @@ app.listen(3000, () => console.log("listening on 3000"));`,
 export function Nav() {
     return <Link href="/dashboard">Dashboard</Link>;
 }`,
+  `const socket = new WebSocket("wss://example.com/live");
+
+socket.addEventListener("message", (event) => {
+    const { type, payload } = JSON.parse(event.data);
+    handlers[type]?.(payload);
+});`,
+  `const worker = new Worker("/parser.js", { type: "module" });
+
+worker.postMessage({ source });
+worker.onmessage = ({ data }) => render(data.tokens);`,
+  `test("clamp keeps the value in range", () => {
+    expect(clamp(5, 0, 10)).toBe(5);
+    expect(clamp(-3, 0, 10)).toBe(0);
+    expect(clamp(42, 0, 10)).toBe(10);
+});`,
+  `const safe = new Proxy(settings, {
+    get(target, key) {
+        if (!(key in target)) throw new Error(\`unknown: \${String(key)}\`);
+        return target[key];
+    },
+});`,
 ])
