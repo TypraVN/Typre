@@ -6,8 +6,32 @@ interface LogoProps {
   title?: string
 }
 
-const BAR_HEIGHTS_SM = [8, 14, 10]
-const BAR_HEIGHTS_LG = [14, 24, 18]
+/**
+ * Logo tự vẽ: ba vạch cam + chữ "typre", mọi nét cùng kiểu đầu tròn. Là hình chứ không
+ * phải font, nên không phụ thuộc font nào tải xong.
+ *
+ * Cùng hình này còn ở `scripts/generate-seo-pages.mjs` và `scripts/og-builder.html` — sửa
+ * thì sửa cả ba. Riêng ba vạch của icon nằm ở `public/favicon.svg` và `generate-icons.mjs`.
+ */
+const VIEW_WIDTH = 154
+const VIEW_HEIGHT = 56
+
+/** Thu chữ còn 73% quanh trục giữa, ba vạch giữ nguyên cỡ. */
+const LETTERS_TRANSFORM = 'translate(12.9 7.56) scale(0.73)'
+
+const BARS = [
+  { x: 0.25, y: 20.5, h: 15, color: '#fb923c' },
+  { x: 12.75, y: 11.75, h: 32.5, color: '#f97316' },
+  { x: 25.25, y: 16.75, h: 22.5, color: '#fb923c' },
+]
+
+const LETTERS = [
+  { x: 48, d: 'M0 6V32A8 8 0 0 0 8 40H10M0 16H11' }, // t
+  { x: 72, d: 'M0 16V28A12 12 0 0 0 12 40M24 16V42A10 10 0 0 1 14 52H9' }, // y
+  { x: 110, d: 'M0 52V28A12 12 0 1 1 12 40' }, // p
+  { x: 146, d: 'M0 40V28A12 12 0 0 1 12 16' }, // r
+  { x: 165, d: 'M12 28H24A12 12 0 1 0 12 40H17' }, // e
+]
 
 export function Logo({
   size = 'lg',
@@ -16,39 +40,34 @@ export function Logo({
   onClick,
   title,
 }: LogoProps) {
-  const isLg = size === 'lg'
-  const box = isLg ? 52 : 30
-  const barWidth = isLg ? 5 : 3
-  const gap = isLg ? 4 : 3
-  const heights = isLg ? BAR_HEIGHTS_LG : BAR_HEIGHTS_SM
-  const wordmarkSize = isLg ? 'text-4xl' : 'text-lg'
+  const height = size === 'lg' ? 52 : 28
 
   const content = (
     <div className="flex flex-col items-center gap-3">
-      <div className="flex items-center gap-4">
-        <div
-          className="rounded-[10px] bg-black flex items-center justify-center"
-          style={{ width: box, height: box, gap }}
+      <svg
+        role="img"
+        aria-label="Typre"
+        width={(height * VIEW_WIDTH) / VIEW_HEIGHT}
+        height={height}
+        viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+        className="text-zinc-900 dark:text-zinc-100"
+      >
+        {BARS.map((bar) => (
+          <rect key={bar.x} x={bar.x} y={bar.y} width={7.5} height={bar.h} rx={3.75} fill={bar.color} />
+        ))}
+        <g
+          transform={LETTERS_TRANSFORM}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          {heights.map((h, i) => (
-            <div
-              key={i}
-              className="rounded-sm"
-              style={{
-                width: barWidth,
-                height: h,
-                backgroundColor: i === 1 ? '#fdba74' : '#f97316',
-              }}
-            />
+          {LETTERS.map((letter) => (
+            <path key={letter.x} transform={`translate(${letter.x} 0)`} d={letter.d} />
           ))}
-        </div>
-        <span
-          className={`font-heading font-bold text-zinc-900 dark:text-zinc-100 ${wordmarkSize}`}
-          style={{ letterSpacing: '-0.01em' }}
-        >
-          Typre
-        </span>
-      </div>
+        </g>
+      </svg>
       {showTagline && (
         <span className="font-mono text-xs text-zinc-500" style={{ letterSpacing: '0.02em' }}>
           {tagline}

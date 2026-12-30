@@ -1,8 +1,8 @@
 /**
  * Sinh toàn bộ icon PNG/ICO từ hình logo, không cần thư viện ngoài.
  *
- * Vì sao tự vẽ thay vì dùng sharp/ImageMagick: logo chỉ là 4 hình chữ nhật bo góc, mà
- * thêm một dependency chỉ để rasterize bốn hình vuông là quá đắt — nhất là loại
+ * Vì sao tự vẽ thay vì dùng sharp/ImageMagick: logo chỉ là vài hình chữ nhật bo góc, mà
+ * thêm một dependency chỉ để rasterize mấy hình đó là quá đắt — nhất là loại
  * dependency có binary phải build. `zlib` của Node đủ để viết PNG.
  *
  * Chạy: node scripts/generate-icons.mjs
@@ -18,14 +18,16 @@ const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public')
 /**
  * Logo trong hệ toạ độ 32×32, khớp `public/favicon.svg`. Sửa ở đây thì mọi kích thước
  * sinh ra đều đổi theo — không phải chỉnh tay từng file.
+ *
+ * Favicon không có nền; `background` chỉ dùng cho icon ứng dụng.
  */
 const LOGO = {
   size: 32,
-  background: { x: 0, y: 0, w: 32, h: 32, r: 7, color: [0x00, 0x00, 0x00] },
+  background: { x: 0, y: 0, w: 32, h: 32, r: 7, color: [0x0a, 0x0a, 0x0a] },
   bars: [
-    { x: 8.5, y: 11, w: 3, h: 10, r: 1, color: [0xf9, 0x73, 0x16] },
-    { x: 14.5, y: 7.5, w: 3, h: 17, r: 1, color: [0xfd, 0xba, 0x74] },
-    { x: 20.5, y: 9.5, w: 3, h: 13, r: 1, color: [0xf9, 0x73, 0x16] },
+    { x: 3, y: 10, w: 6, h: 12, r: 3, color: [0xfb, 0x92, 0x3c] },
+    { x: 13, y: 3, w: 6, h: 26, r: 3, color: [0xf9, 0x73, 0x16] },
+    { x: 23, y: 7, w: 6, h: 18, r: 3, color: [0xfb, 0x92, 0x3c] },
   ],
 }
 
@@ -45,9 +47,11 @@ function insideRoundedRect(px, py, rect) {
  * `bleed` = bỏ bo góc và cho nền tràn hết khung. Cần cho apple-touch-icon (iOS tự bo góc,
  * icon đã bo sẵn thì thành bo hai lần) và cho icon maskable của Android.
  *
+ * `transparent` = bỏ hẳn nền, chỉ còn ba vạch. Dùng cho favicon.
+ *
  * `inset` = thu nhỏ phần 3 vạch vào giữa, để icon maskable không bị mặt nạ tròn cắt mất.
  */
-function render(size, { bleed = false, inset = 1 } = {}) {
+function render(size, { bleed = false, transparent = false, inset = 1 } = {}) {
   const scale = size / LOGO.size
   const pixels = Buffer.alloc(size * size * 4)
 
@@ -66,7 +70,7 @@ function render(size, { bleed = false, inset = 1 } = {}) {
   }))
 
   // Vẽ sau đè lên vẽ trước, nên duyệt ngược để lấy hình trên cùng tại mỗi điểm.
-  const shapes = [bg, ...bars]
+  const shapes = transparent ? bars : [bg, ...bars]
 
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
@@ -207,12 +211,12 @@ mkdirSync(OUT_DIR, { recursive: true })
 const icoSizes = [16, 32, 48]
 write(
   'favicon.ico',
-  encodeIco(icoSizes.map((size) => ({ size, png: encodePng(size, render(size)) }))),
+  encodeIco(icoSizes.map((size) => ({ size, png: encodePng(size, render(size, { transparent: true })) }))),
 )
 
 // PNG cho manifest: Chrome muốn có 192 và 512 để cho phép cài đặt.
 for (const size of [192, 512]) {
-  write(`icon-${size}.png`, encodePng(size, render(size)))
+  write(`icon-${size}.png`, encodePng(size, render(size, { inset: 0.8 })))
 }
 
 /**
@@ -225,4 +229,4 @@ write('icon-maskable-512.png', encodePng(512, render(512, { bleed: true, inset: 
  * apple-touch-icon: iOS TỰ bo góc và KHÔNG hỗ trợ trong suốt. Icon đã bo sẵn thì thành
  * bo hai lần, nhìn như bị gọt.
  */
-write('apple-touch-icon.png', encodePng(180, render(180, { bleed: true, inset: 0.86 })))
+write('apple-touch-icon.png', encodePng(180, render(180, { bleed: true, inset: 0.8 })))

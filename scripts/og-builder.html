@@ -59,7 +59,7 @@
       const H = 630
 
       const ORANGE = '#f97316'
-      const ORANGE_SOFT = '#fdba74'
+      const ORANGE_SOFT = '#fb923c'
       const BG = '#18181b'
       const CODE_BG = '#0f0f11'
       const ZINC_400 = '#a1a1aa'
@@ -84,20 +84,45 @@
         ctx.closePath()
       }
 
-      /** Logo: ba vạch như favicon. */
-      function drawLogo(ctx, x, y, size) {
-        const unit = size / 32
-        ctx.fillStyle = '#000000'
-        roundRect(ctx, x, y, size, size, 7 * unit)
-        ctx.fill()
+      /** Cùng hình với `src/components/Logo.tsx` — sửa thì sửa cả hai. Khung gốc 154x56. */
+      const LOGO_BARS = [
+        { x: 0.25, y: 20.5, h: 15, color: ORANGE_SOFT },
+        { x: 12.75, y: 11.75, h: 32.5, color: ORANGE },
+        { x: 25.25, y: 16.75, h: 22.5, color: ORANGE_SOFT },
+      ]
+      const LOGO_LETTERS = [
+        { x: 48, d: 'M0 6V32A8 8 0 0 0 8 40H10M0 16H11' },
+        { x: 72, d: 'M0 16V28A12 12 0 0 0 12 40M24 16V42A10 10 0 0 1 14 52H9' },
+        { x: 110, d: 'M0 52V28A12 12 0 1 1 12 40' },
+        { x: 146, d: 'M0 40V28A12 12 0 0 1 12 16' },
+        { x: 165, d: 'M12 28H24A12 12 0 1 0 12 40H17' },
+      ]
 
-        const bars = [ORANGE, ORANGE_SOFT, ORANGE]
-        const barW = [16, 11, 7]
-        bars.forEach((color, i) => {
-          ctx.fillStyle = color
-          roundRect(ctx, x + 8 * unit, y + (8 + i * 6) * unit, barW[i] * unit, 3 * unit, 1.5 * unit)
+      function drawLogo(ctx, x, y, height) {
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.scale(height / 56, height / 56)
+
+        for (const bar of LOGO_BARS) {
+          ctx.fillStyle = bar.color
+          roundRect(ctx, bar.x, bar.y, 7.5, bar.h, 3.75)
           ctx.fill()
-        })
+        }
+
+        // Chữ thu còn 73% quanh trục giữa, như LETTERS_TRANSFORM trong Logo.tsx.
+        ctx.translate(12.9, 7.56)
+        ctx.scale(0.73, 0.73)
+        ctx.strokeStyle = '#fafafa'
+        ctx.lineWidth = 6
+        ctx.lineCap = 'round'
+        ctx.lineJoin = 'round'
+        for (const letter of LOGO_LETTERS) {
+          ctx.save()
+          ctx.translate(letter.x, 0)
+          ctx.stroke(new Path2D(letter.d))
+          ctx.restore()
+        }
+        ctx.restore()
       }
 
       /**
@@ -190,13 +215,10 @@
         ctx.fillStyle = ORANGE
         ctx.fillRect(0, 0, W, 6)
 
-        drawLogo(ctx, 72, 52, 64)
+        drawLogo(ctx, 72, 44, 84)
 
         ctx.textAlign = 'left'
         ctx.textBaseline = 'alphabetic'
-        ctx.fillStyle = '#fafafa'
-        ctx.font = '700 52px "Space Grotesk", sans-serif'
-        ctx.fillText('Typre', 152, 108)
 
         // Khác biệt thật và còn tồn tại: các trang luyện gõ khác cho gõ văn xuôi, ở đây
         // gõ code thật — dấu ngoặc, toán tử, thụt lề, đúng những ký tự làm chậm tay khi
@@ -255,8 +277,15 @@
         ctx.fillText('typre.dev', W - 72, H - 44)
       }
 
-      // Chờ font tải xong mới vẽ: vẽ trước là ra font mặc định của hệ thống.
-      document.fonts.ready.then(() => {
+      // Chờ font tải xong mới vẽ: vẽ trước là ra font mặc định của hệ thống. Phải gọi tải
+      // đích danh Space Grotesk: chỉ canvas dùng nó, mà `fonts.ready` không chờ font chưa ai xin.
+      const FONTS = [
+        '600 46px "Space Grotesk"',
+        '400 26px "JetBrains Mono"',
+        '500 28px "JetBrains Mono"',
+        '700 92px "JetBrains Mono"',
+      ]
+      Promise.all(FONTS.map((font) => document.fonts.load(font))).then(() => {
         draw()
         document.getElementById('save').href = document
           .getElementById('c')

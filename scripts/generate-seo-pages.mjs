@@ -149,8 +149,8 @@ const STYLES = `
   .bar { height: 5px; background: #f97316; }
   .wrap { max-width: 720px; margin: 0 auto; padding: 40px 24px 72px; }
   header { display: flex; align-items: center; gap: 14px; margin-bottom: 48px; }
-  header svg { width: 40px; height: 40px; flex-shrink: 0; }
-  header a { color: #fafafa; font-size: 24px; font-weight: 700; text-decoration: none; }
+  header a { color: #fafafa; }
+  header svg { display: block; width: 110px; height: 40px; }
   h1 { color: #fafafa; font-size: 30px; line-height: 1.3; margin: 0 0 12px; }
   h2 { color: #fafafa; font-size: 19px; margin: 40px 0 10px; }
   p { margin: 0 0 16px; }
@@ -236,7 +236,8 @@ const ANALYTICS = `    <script>
     </script>
     <script defer src="/_vercel/insights/script.js"></script>`
 
-const LOGO_SVG =`<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#000"/><rect x="8" y="8" width="16" height="3" rx="1.5" fill="#f97316"/><rect x="8" y="14" width="11" height="3" rx="1.5" fill="#fdba74"/><rect x="8" y="20" width="7" height="3" rx="1.5" fill="#f97316"/></svg>`
+/** Cùng hình với `src/components/Logo.tsx` — sửa thì sửa cả hai. */
+const LOGO_SVG = `<svg viewBox="0 0 154 56" role="img" aria-label="Typre"><rect x="0.25" y="20.5" width="7.5" height="15" rx="3.75" fill="#fb923c"/><rect x="12.75" y="11.75" width="7.5" height="32.5" rx="3.75" fill="#f97316"/><rect x="25.25" y="16.75" width="7.5" height="22.5" rx="3.75" fill="#fb923c"/><g transform="translate(12.9 7.56) scale(0.73)" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(48 0)" d="M0 6V32A8 8 0 0 0 8 40H10M0 16H11"/><path transform="translate(72 0)" d="M0 16V28A12 12 0 0 0 12 40M24 16V42A10 10 0 0 1 14 52H9"/><path transform="translate(110 0)" d="M0 52V28A12 12 0 1 1 12 40"/><path transform="translate(146 0)" d="M0 40V28A12 12 0 0 1 12 16"/><path transform="translate(165 0)" d="M12 28H24A12 12 0 1 0 12 40H17"/></g></svg>`
 
 function renderPage(page, counts, samples, siblings) {
   const url = `${SITE}/practice/${page.slug}/`
@@ -300,8 +301,7 @@ ${ANALYTICS}
     <div class="bar"></div>
     <div class="wrap">
       <header>
-        ${LOGO_SVG}
-        <a href="/">Typre</a>
+        <a href="/">${LOGO_SVG}</a>
       </header>
 
       <main>
@@ -426,8 +426,7 @@ ${ANALYTICS}
     <div class="bar"></div>
     <div class="wrap">
       <header>
-        ${LOGO_SVG}
-        <a href="/">Typre</a>
+        <a href="/">${LOGO_SVG}</a>
       </header>
 
       <main>
@@ -544,8 +543,7 @@ ${ANALYTICS}
     <div class="bar"></div>
     <div class="wrap">
       <header>
-        ${LOGO_SVG}
-        <a href="/">Typre</a>
+        <a href="/">${LOGO_SVG}</a>
       </header>
 
       <main>
@@ -657,8 +655,7 @@ ${ANALYTICS}
     <div class="bar"></div>
     <div class="wrap">
       <header>
-        ${LOGO_SVG}
-        <a href="/">Typre</a>
+        <a href="/">${LOGO_SVG}</a>
       </header>
 
       <main>
@@ -779,8 +776,7 @@ ${ANALYTICS}
     <div class="bar"></div>
     <div class="wrap">
       <header>
-        ${LOGO_SVG}
-        <a href="/">Typre</a>
+        <a href="/">${LOGO_SVG}</a>
       </header>
 
       <main>
