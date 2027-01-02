@@ -20,8 +20,9 @@ export function XpAwardCard({ award, t }: XpAwardCardProps) {
   const { breakdown, levelBefore, levelAfter, streakDays, streakGrew, unlockedNow } = award
 
   // Lượt không hợp lệ được 0 XP, nhưng vẫn có thể mở khoá thành tích (vd "first run").
-  // Ẩn cả khối thì thành tích mở khoá xong không ai thấy.
-  if (breakdown.total <= 0 && unlockedNow.length === 0) return null
+  // Ẩn cả khối thì thành tích mở khoá xong không ai thấy. Lượt no timer cũng 0 XP mà
+  // vẫn làm dài chuỗi ngày.
+  if (breakdown.total <= 0 && unlockedNow.length === 0 && !streakGrew) return null
 
   const parts: Array<[string, number]> = [
     [t.xpBase, breakdown.base],

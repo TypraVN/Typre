@@ -42,6 +42,8 @@ export interface TypingResult {
    * `custom`: bài khác hẳn kho bài nên so tốc độ với nhau là vô nghĩa.
    */
   drill?: 'symbols' | 'weak'
+  /** Lượt no timer: không có mốc giờ nên không tính kỷ lục, không có XP. */
+  untimed?: boolean
 }
 
 /**
@@ -215,7 +217,7 @@ export const useHistoryStore = create<HistoryState>()(
            * lên ~cấp 11 chỉ bằng cách thử qua mỗi loại một lượt.
            */
           const beatsRecord = previousBest > 0 && result.wpm > previousBest
-          const ownContent = result.custom || result.drill !== undefined
+          const ownContent = result.custom || result.drill !== undefined || result.untimed === true
           const newRecord = !ownContent && beatsRecord
           // Vẫn phải LƯU mốc chuẩn của lượt đầu, không thì lần sau vẫn là "lần đầu".
           const raisesBest = !ownContent && result.wpm > previousBest
@@ -229,6 +231,7 @@ export const useHistoryStore = create<HistoryState>()(
             finishedEarly: result.completed ?? (duration > 0 && duration < (result.timeLimit ?? 0)),
             newRecord,
             streakDays,
+            untimed: result.untimed,
           })
 
           const xp = state.progress.xp + breakdown.total

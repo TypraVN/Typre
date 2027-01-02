@@ -29,6 +29,8 @@ export interface XpInput {
   newRecord: boolean
   /** Chuỗi ngày gõ liên tục TÍNH CẢ hôm nay. */
   streakDays: number
+  /** Lượt no timer: không tính điểm nên không có XP. */
+  untimed?: boolean
 }
 
 export interface XpBreakdown {
@@ -61,7 +63,7 @@ export function xpForRun(input: XpInput): XpBreakdown {
   }
 
   const eligible =
-    input.wpm > 0 && input.wpm <= 300 && input.accuracy >= 50 && input.durationSeconds > 0
+    !input.untimed && input.wpm > 0 && input.wpm <= 300 && input.accuracy >= 50 && input.durationSeconds > 0
 
   if (!eligible) return empty
 

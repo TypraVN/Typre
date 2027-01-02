@@ -70,6 +70,7 @@ import { usePendingScoreSubmit } from './hooks/usePendingScoreSubmit'
 import { usePendingInvite } from './hooks/usePendingInvite'
 import { getRandomSnippet, getSnippetById } from './data/snippets'
 import { buildCustomSnippet } from './lib/customSnippet'
+import { CHARS_PER_WORD, UNTIMED_LENGTHS, buildUntimed, validUntimedLength, wordCount } from './lib/untimed'
 import { buildDrill, drillableChars, type DrillSpec } from './lib/drill'
 import { clearCustomParam, readCustomParam } from './lib/toolParam'
 import { pushXp } from './lib/xpSync'
@@ -183,6 +184,10 @@ function App() {
   const setLanguage = usePreferencesStore((s) => s.setLanguage)
   const storedTimeLimit = usePreferencesStore((s) => s.timeLimit)
   const setTimeLimit = usePreferencesStore((s) => s.setTimeLimit)
+  const noTimer = usePreferencesStore((s) => s.noTimer)
+  const setNoTimer = usePreferencesStore((s) => s.setNoTimer)
+  const untimedWords = validUntimedLength(usePreferencesStore((s) => s.untimedWords))
+  const setUntimedWords = usePreferencesStore((s) => s.setUntimedWords)
   const strictMode = usePreferencesStore((s) => s.strictMode)
   const setStrictMode = usePreferencesStore((s) => s.setStrictMode)
   /** Toast báo vừa bật/tắt Strict mode giữa lượt — xem `toggleStrict`. */
@@ -236,6 +241,8 @@ function App() {
       return buildCustomSnippet(custom.code, prefs.language)
     }
 
+    if (prefs.noTimer) return buildUntimed(prefs.language, validUntimedLength(prefs.untimedWords))
+
     return getRandomSnippet(prefs.language, undefined, prefs.timeLimit)
   })
   const [frozenStats, setFrozenStats] = useState<TypingStats | null>(null)
@@ -270,7 +277,13 @@ function App() {
    */
   const [drill, setDrill] = useState<DrillSpec | null>(null)
   /** Bài đang gõ không nằm trong kho: không gửi bảng xếp hạng, không có link thách đấu. */
-  const offLibrary = customOn || drill !== null
+  const offLibrary = getSnippetById(snippet.id) === undefined
+
+  /**
+   * Lượt đang mở có thật sự chạy không đồng hồ không. Đua và thách đấu luôn dùng bài
+   * trong kho và luôn tính giờ, kể cả khi người dùng đang chọn no timer.
+   */
+  const untimed = noTimer && offLibrary
 
   const {
     charStatuses,
@@ -284,7 +297,7 @@ function App() {
     typeEnter,
     backspace,
     getActions,
-  } = useTypingEngine(snippet.code, { strict: strictMode, timeLimitMs: timeLimit * 1000 })
+  } = useTypingEngine(snippet.code, { strict: strictMode, timeLimitMs: untimed ? Number.POSITIVE_INFINITY : timeLimit * 1000 })
 
   const theme = useThemeStore((s) => s.theme)
   const setTheme = useThemeStore((s) => s.setTheme)
@@ -321,7 +334,7 @@ function App() {
     ra kết thúc ở 29,5s — nửa giây cuối của ai cũng bị cắt, và điểm trình duyệt hiện lệch
     với điểm server tính lại từ bản ghi phím.
   */
-  const remainingMs = Math.max(0, timeLimit * 1000 - stats.elapsedMs)
+  const remainingMs = untimed ? Number.POSITIVE_INFINITY : Math.max(0, timeLimit * 1000 - stats.elapsedMs)
   const remaining = Math.ceil(remainingMs / 1000)
   const sessionOver = status === 'finished' || (status === 'typing' && remainingMs === 0)
   const displayStats = frozenStats ?? stats
@@ -351,7 +364,7 @@ function App() {
    * mới là phải sửa 4 nơi và rất dễ bỏ sót một nơi.
    */
   const drawSnippet = (lang: SnippetLanguage, tl: number) =>
-    getRandomSnippet(lang, snippet.id, tl)
+    noTimer ? buildUntimed(lang, untimedWords) : getRandomSnippet(lang, snippet.id, tl)
 
   const pickNext = (lang: SnippetLanguage) => {
     setLanguage(lang)
@@ -396,7 +409,7 @@ function App() {
   const startRace = async () => {
     // Người được mời chỉ nhận id bài, nên bài phải có trong kho. Đang gõ bài luyện hay
     // code tự dán thì đua bằng một bài kho mới — không thì cả phòng mở link ra là trượt.
-    const raceSnippet = getSnippetById(snippet.id) ?? drawSnippet(language, timeLimit)
+    const raceSnippet = getSnippetById(snippet.id) ?? getRandomSnippet(language, undefined, timeLimit)
     const room = { roomId: newRoomId(), language: raceSnippet.language, timeLimit, snippetId: raceSnippet.id }
     const url = buildRaceUrl(room)
 
@@ -459,13 +472,29 @@ function App() {
    */
   const chooseTimeLimit = (tl: number) => {
     setTimeLimit(tl)
+    setNoTimer(false)
     // Bài luyện sinh lại theo độ dài của mốc mới.
     if (drill) {
       setSnippet(buildDrill(drill, language, tl))
       return
     }
     // Code của mình không có rổ theo độ dài, nên đổi mốc chỉ là đổi đồng hồ.
-    if (!customOn) setSnippet(drawSnippet(language, tl))
+    if (customOn) restartSame()
+    // Gọi thẳng, không qua `drawSnippet`: `noTimer` của lần vẽ này vẫn là giá trị cũ.
+    else setSnippet(getRandomSnippet(language, snippet.id, tl))
+  }
+
+  /** Bật no timer, hoặc đổi độ dài khi đang bật. Bỏ lời thách đấu: nó tính giờ. */
+  const chooseUntimed = (words: number) => {
+    setNoTimer(true)
+    setUntimedWords(words)
+    setChallenge(null)
+    // Code của mình và bài luyện giữ nguyên nội dung, chỉ bỏ đồng hồ.
+    if (customOn || drill) {
+      restartSame()
+      return
+    }
+    setSnippet(buildUntimed(language, words))
   }
 
   /**
@@ -779,9 +808,11 @@ function App() {
         cpm: stats.cpm,
         accuracy: stats.accuracy,
         mistakeCounts,
-        timeLimit,
+        timeLimit: untimed ? undefined : timeLimit,
         // Gõ xong sớm thì thời lượng thật ngắn hơn mốc đã chọn.
-        durationSeconds: Math.min(Math.round(stats.elapsedMs / 1000), timeLimit),
+        durationSeconds: untimed
+          ? Math.max(1, Math.round(stats.elapsedMs / 1000))
+          : Math.min(Math.round(stats.elapsedMs / 1000), timeLimit),
         rawWpm: stats.rawWpm,
         consistency: stats.consistency,
         // 'finished' = gõ hết bài; hết giờ thì `status` vẫn là 'typing'.
@@ -789,6 +820,7 @@ function App() {
         custom: customOn,
         strict: strictMode,
         drill: drill?.kind,
+        untimed,
       })
 
       /**
@@ -981,12 +1013,41 @@ function App() {
                   key={tl}
                   type="button"
                   onClick={() => chooseTimeLimit(tl)}
-                  className={timeLimit === tl ? TAB_BTN_ACTIVE : TAB_BTN}
+                  className={!untimed && timeLimit === tl ? TAB_BTN_ACTIVE : TAB_BTN}
                 >
                   {tl}s
                 </button>
               ))}
+              {/* Ẩn khi đang đua: cả phòng chạy chung một đồng hồ. */}
+              {!race && (
+                <button
+                  type="button"
+                  onClick={() => chooseUntimed(untimedWords)}
+                  title={t.noTimerTitle}
+                  aria-pressed={untimed}
+                  className={untimed ? TAB_BTN_ACTIVE : TAB_BTN}
+                >
+                  {t.noTimer}
+                </button>
+              )}
             </div>
+
+            {/* Độ dài chỉ có nghĩa với bài rút từ kho; code tự dán và bài luyện có độ dài riêng. */}
+            {untimed && !customOn && !drill && (
+              <div className="flex flex-wrap justify-center gap-2" data-testid="untimed-lengths">
+                {UNTIMED_LENGTHS.map((words) => (
+                  <button
+                    key={words}
+                    type="button"
+                    onClick={() => chooseUntimed(words)}
+                    aria-pressed={untimedWords === words}
+                    className={untimedWords === words ? TAB_BTN_ACTIVE : TAB_BTN}
+                  >
+                    {words === 0 ? t.untimedOneSnippet : t.untimedWords.replace('{n}', String(words))}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="hidden sm:block w-px h-6 bg-zinc-300 dark:bg-zinc-700" />
 
@@ -1115,10 +1176,14 @@ function App() {
           {!sessionOver && (
             <>
               <div
-                className={`font-mono text-2xl font-bold tabular-nums transition-colors duration-300 ${countdownColor(remaining)}`}
+                className={`font-mono text-2xl font-bold tabular-nums transition-colors duration-300 ${untimed ? 'sticky top-2 z-10 px-4 py-1 rounded-lg bg-white/90 dark:bg-zinc-900/90 text-orange-500 dark:text-orange-400' : countdownColor(remaining)}`}
                 data-testid="clock"
               >
-                {formatTime(remaining)}
+                {untimed
+                  ? t.untimedProgress
+                      .replace('{done}', String(Math.floor(cursor / CHARS_PER_WORD)))
+                      .replace('{total}', String(wordCount(snippet.code.length)))
+                  : formatTime(remaining)}
               </div>
 
               {/* Nói thẳng luật đang áp dụng, ngay chỗ đang nhìn: lời giải thích trong
@@ -1151,6 +1216,7 @@ function App() {
                 uiMode={uiMode}
                 charStatuses={charStatuses}
                 cursor={cursor}
+                topInset={untimed ? 60 : 0}
                 onKeyDown={handleKeyDown}
                 onTypeChar={typeChar}
                 onEnter={typeEnter}
@@ -1208,7 +1274,7 @@ function App() {
                 <span title={t.consistencyHint}>consistency: {displayStats.consistency}%</span>
               </div>
 
-              {lastAward && (
+              {lastAward && (lastAward.breakdown.total > 0 || lastAward.unlockedNow.length > 0 || lastAward.streakGrew) && (
                 <div className="w-full pt-3 border-t border-zinc-300 dark:border-zinc-700">
                   <XpAwardCard award={lastAward} t={t} />
                 </div>
@@ -1271,7 +1337,7 @@ function App() {
                   dễ nhất rồi cày điểm, bảng mất hết ý nghĩa so sánh. */}
               {offLibrary ? (
                 <p className="font-mono text-xs text-zinc-400 dark:text-zinc-500 text-center">
-                  {customOn ? t.customCodeNoLeaderboard : t.drillNoLeaderboard}
+                  {customOn ? t.customCodeNoLeaderboard : drill ? t.drillNoLeaderboard : t.untimedNoLeaderboard}
                 </p>
               ) : (
               lastRun && (

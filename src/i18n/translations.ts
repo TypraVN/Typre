@@ -332,6 +332,14 @@ export const translations = {
   drillPracticeKeys: 'practice these keys',
   drillNoLeaderboard: 'Drills are for practice. Scores from drills are not sent to the leaderboard.',
 
+  // No timer
+  noTimer: 'no timer',
+  noTimerTitle: 'Type to the end of the code with no clock running',
+  untimedOneSnippet: '1 snippet',
+  untimedWords: '{n} words',
+  untimedProgress: '{done} / {total} words',
+  untimedNoLeaderboard: 'No timer runs are for practice. They are not scored: no XP and no leaderboard.',
+
   // Gõ code của chính mình
   customCode: 'your code',
   customCodeTitle: 'Practice your own code',

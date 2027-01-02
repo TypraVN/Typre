@@ -21,6 +21,8 @@ interface CodeEditorDisplayProps {
   uiMode: UiMode
   charStatuses: CharStatus[]
   cursor: number
+  /** Phần đầu màn hình bị bộ đếm dính của no timer che (px): con trỏ không được nằm dưới đó. */
+  topInset?: number
   onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => void
   /** Ba thao tác cho ô nhập ẩn trên thiết bị cảm ứng — xem `TouchTypingInput`. */
   onTypeChar: (char: string) => void
@@ -275,7 +277,7 @@ function paint(
 
 export const CodeEditorDisplay = forwardRef<HTMLDivElement, CodeEditorDisplayProps>(
   (
-    { code, language, theme, uiMode, charStatuses, cursor, onKeyDown, onTypeChar, onEnter, onBackspace },
+    { code, language, theme, uiMode, charStatuses, cursor, topInset = 0, onKeyDown, onTypeChar, onEnter, onBackspace },
     ref,
   ) => {
     const [painted, setPainted] = useState<Painted | null>(null)
@@ -350,10 +352,12 @@ export const CodeEditorDisplay = forwardRef<HTMLDivElement, CodeEditorDisplayPro
       if (caretRect.bottom > visibleBottom) {
         // Cuộn vừa đủ để con trỏ lên trên mép bàn phím, chừa thêm một dòng nhìn trước.
         window.scrollBy({ top: caretRect.bottom - visibleBottom + LINE_HEIGHT })
+      } else if (topInset > 0 && caretRect.top < visibleTop + topInset) {
+        window.scrollBy({ top: caretRect.top - visibleTop - topInset })
       } else if (caretRect.top < visibleTop) {
         caret.scrollIntoView({ block: 'nearest' })
       }
-    }, [cursor])
+    }, [cursor, topInset])
 
     return (
       <div

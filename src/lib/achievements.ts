@@ -71,7 +71,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     id: 'finisher',
     label: 'finisher',
     detail: 'Type a whole snippet before the clock runs out',
-    earned: ({ lastRun }) => lastRun.completed === true,
+    earned: ({ lastRun }) => lastRun.completed === true && !lastRun.untimed,
   },
   {
     id: 'wpm-40',
