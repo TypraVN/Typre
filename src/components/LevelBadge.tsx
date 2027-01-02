@@ -20,7 +20,7 @@ export function LevelBadge({ xp, onClick, t }: LevelBadgeProps) {
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-2 px-2 py-1 rounded border cursor-pointer transition-colors duration-150 border-zinc-300 dark:border-zinc-700 hover:border-orange-500 dark:hover:border-orange-400"
+      className="flex items-center gap-2 px-2 py-1 rounded border cursor-pointer transition-colors duration-150 dark:bg-zinc-900 border-zinc-300 dark:border-transparent hover:border-orange-500 dark:hover:border-orange-400"
       title={`${into} / ${needed} ${t.xpLabel} ${t.xpToNextLevel} · ${xp} ${t.xpLabel} total`}
     >
       <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">

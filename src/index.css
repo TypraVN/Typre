@@ -5,15 +5,79 @@
 @theme {
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
   --font-heading: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+
+  /* Nền trang. Khung, thẻ, hộp thoại ở light mode dùng `bg-white` (màu kem bên dưới). */
+  --color-page: #ebe4d6;
+}
+
+/*
+ * Light mode "giấy ấm": trắng tinh chói mắt nên cả thang màu ngả be. Đổi ngay ở biến màu
+ * của Tailwind thì mọi component ăn theo, không phải sửa từng class.
+ */
+html:not(.dark) {
+  --color-white: #f7f2e8;
+  --color-zinc-50: #f1ebdf;
+  --color-zinc-100: #ebe3d4;
+  --color-zinc-200: #ddd2bf;
+  --color-zinc-300: #cfc2ac;
+  --color-zinc-400: #6f6455;
+  --color-zinc-500: #5c5247;
+  --color-zinc-600: #4f463c;
+  --color-zinc-700: #40382f;
+  --color-zinc-800: #2b251f;
+  --color-zinc-900: #1f1a15;
+
+  /* Chữ màu phải sẫm hơn bản gốc mới đọc được trên nền be. */
+  --color-orange-600: #b23a0a;
+  --color-red-600: #b91c1c;
+  --color-green-600: #166534;
+  --color-green-700: #14532d;
+  --color-emerald-600: #065f46;
+  --color-yellow-600: #854d0e;
+  --color-yellow-700: #713f12;
+  --color-amber-600: #92400e;
+}
+
+/* Dark mode "Graphite": đen than hơi lạnh, nút không viền. */
+html.dark {
+  --color-page: #0f1014;
+  --color-zinc-950: #090a0e;
+  --color-zinc-900: #18191d;
+  --color-zinc-800: #212327;
+  --color-zinc-700: #35373b;
+  --color-zinc-600: #68696b;
+  --color-zinc-500: #8e8f92;
+  --color-zinc-400: #b0b1b4;
+  --color-zinc-300: #d3d4d7;
+  --color-zinc-200: #e3e4e7;
+  --color-zinc-100: #f2f3f6;
+}
+
+/* Cam và đỏ 500 giữ tươi cho viền và nền, chỉ CHỮ là sẫm lại. */
+html:not(.dark) :is(.text-orange-500, .hover\:text-orange-500:hover) {
+  color: var(--color-orange-600);
+}
+
+html:not(.dark) .text-red-500 {
+  color: var(--color-red-600);
+}
+
+/* Khung code nổi lên như tờ giấy. Dark mode thì khung vẫn hoà vào nền trang. */
+html:not(.dark) .code-sheet {
+  box-shadow:
+    0 0 0 1px var(--color-zinc-200),
+    0 10px 28px -12px rgb(90 60 20 / 0.2);
+}
+
+@media (min-width: 640px) {
+  html:not(.dark) .code-sheet {
+    padding: 26px 34px;
+  }
 }
 
 body {
   margin: 0;
-  background: #fff;
-}
-
-html.dark body {
-  background: #1f1f1f;
+  background: var(--color-page);
 }
 
 /*

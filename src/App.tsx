@@ -113,8 +113,8 @@ const SHIKI_LANG: Record<SnippetLanguage, CodeLanguage> = {
 
 const TAB_BTN_BASE =
   'px-3 py-1 text-sm rounded border cursor-pointer transition-colors duration-150'
-const TAB_BTN = `${TAB_BTN_BASE} border-zinc-300 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-500`
-const TAB_BTN_ACTIVE = `${TAB_BTN_BASE} border-orange-500 dark:border-orange-400 text-orange-500 dark:text-orange-400`
+const TAB_BTN = `${TAB_BTN_BASE} bg-white dark:hover:bg-zinc-800 dark:bg-zinc-900 border-zinc-300 dark:border-transparent text-zinc-500 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-500`
+const TAB_BTN_ACTIVE = `${TAB_BTN_BASE} font-medium bg-[#fbd9b0] dark:bg-[#ff8a3d] border-orange-500 dark:border-transparent text-orange-500 dark:text-zinc-950`
 const ACTION_BTN =
   'px-3 py-1 text-sm rounded cursor-pointer transition-colors duration-150 bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 hover:border-orange-500 dark:hover:border-orange-400'
 const ACTION_BTN_ON_CARD =
@@ -896,8 +896,8 @@ function App() {
   }, [sessionOver])
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#1f1f1f] text-zinc-900 dark:text-zinc-100 flex flex-col">
-      <header className="flex flex-col gap-2 px-4 sm:px-6 py-3 border-b border-zinc-200 dark:border-zinc-800">
+    <div className="min-h-screen bg-page text-zinc-900 dark:text-zinc-100 flex flex-col">
+      <header className="flex flex-col gap-2 px-4 sm:px-6 py-3 border-b bg-zinc-50 dark:bg-transparent border-zinc-200 dark:border-zinc-800">
         <div className="flex items-center justify-between flex-wrap gap-y-2">
           <Logo size="sm" onClick={goHome} title={t.homeTooltip} />
 
@@ -930,7 +930,7 @@ function App() {
               onClick={toggleUiMode}
               title={uiMode === 'dark' ? t.switchToLight : t.switchToDark}
               aria-label={uiMode === 'dark' ? t.switchToLight : t.switchToDark}
-              className="p-1.5 rounded border cursor-pointer transition-colors duration-150 border-zinc-300 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-500"
+              className="p-1.5 rounded border cursor-pointer transition-colors duration-150 dark:bg-zinc-900 border-zinc-300 dark:border-transparent text-zinc-500 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-500"
             >
               {uiMode === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </button>
@@ -943,7 +943,7 @@ function App() {
               className={`p-1.5 rounded border cursor-pointer transition-colors duration-150 ${
                 soundEnabled
                   ? 'border-orange-500 dark:border-orange-400 text-orange-500 dark:text-orange-400'
-                  : 'border-zinc-300 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-500'
+                  : 'dark:bg-zinc-900 border-zinc-300 dark:border-transparent text-zinc-500 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-500'
               }`}
             >
               {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -956,7 +956,7 @@ function App() {
               onClick={() => setReportOpen(true)}
               title={t.reportTitle}
               aria-label={t.reportTitle}
-              className="p-1.5 rounded border cursor-pointer transition-colors duration-150 border-zinc-300 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:border-orange-500 dark:hover:border-orange-400 hover:text-orange-500 dark:hover:text-orange-400"
+              className="p-1.5 rounded border cursor-pointer transition-colors duration-150 dark:bg-zinc-900 border-zinc-300 dark:border-transparent text-zinc-500 dark:text-zinc-400 hover:border-orange-500 dark:hover:border-orange-400 hover:text-orange-500 dark:hover:text-orange-400"
             >
               <Bug className="w-4 h-4" />
             </button>
@@ -996,7 +996,7 @@ function App() {
             <select
               value={theme}
               onChange={(e) => setTheme(e.target.value as (typeof CODE_THEMES)[number])}
-              className="px-2 py-1 text-sm rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-500"
+              className="px-2 py-1 text-sm rounded border border-zinc-300 dark:border-transparent bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-500"
             >
               {CODE_THEMES.map((ct) => (
                 <option key={ct} value={ct}>
@@ -1249,7 +1249,7 @@ function App() {
           )}
 
           {sessionOver && (
-            <div className="flex flex-col items-center gap-4 w-full max-w-md rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 px-8 py-6 animate-pop-in">
+            <div className="flex flex-col items-center gap-4 w-full max-w-md rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-8 py-6 animate-pop-in">
               <div className="text-xs font-mono text-zinc-500 uppercase tracking-wider">{t.resultTitle}</div>
               <div className="flex items-baseline gap-2 font-mono text-orange-500 dark:text-orange-400">
                 <span className="text-6xl font-bold tabular-nums">{displayStats.wpm}</span>

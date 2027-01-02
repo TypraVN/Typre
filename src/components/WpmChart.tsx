@@ -13,14 +13,14 @@ const HEIGHT = 90
 const PAD_TOP = 10
 const PAD_BOTTOM = 18
 const PAD_X = 8
-const LINE_COLOR = '#fb923c'
 
 export function WpmChart({ results, title, attemptLabel }: WpmChartProps) {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
   const isDark = useUiThemeStore((s) => s.mode === 'dark')
-  const surface = isDark ? '#18181b' : '#ffffff'
-  const gridColor = isDark ? '#3f3f46' : '#e4e4e7'
-  const axisTextColor = '#71717a'
+  const lineColor = isDark ? '#fb923c' : '#ea580c'
+  const surface = isDark ? '#18181b' : '#f7f2e8'
+  const gridColor = isDark ? '#3f3f46' : '#ddd2bf'
+  const axisTextColor = isDark ? '#71717a' : '#5c5247'
 
   const chronological = results.slice(0, 20).reverse()
   if (chronological.length < 2) return null
@@ -83,7 +83,7 @@ export function WpmChart({ results, title, attemptLabel }: WpmChartProps) {
             </text>
           ))}
 
-          <path d={linePath} fill="none" stroke={LINE_COLOR} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+          <path d={linePath} fill="none" stroke={lineColor} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
 
           {hoverIndex !== null && (
             <line
@@ -103,7 +103,7 @@ export function WpmChart({ results, title, attemptLabel }: WpmChartProps) {
             return (
               <g key={r.id}>
                 <circle cx={xAt(i)} cy={yAt(r.wpm)} r={6} fill={surface} />
-                <circle cx={xAt(i)} cy={yAt(r.wpm)} r={4} fill={LINE_COLOR} />
+                <circle cx={xAt(i)} cy={yAt(r.wpm)} r={4} fill={lineColor} />
               </g>
             )
           })}

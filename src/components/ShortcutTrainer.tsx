@@ -53,7 +53,7 @@ export function ShortcutTrainer({ shortcuts, t }: ShortcutTrainerProps) {
       ref={containerRef}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className={`flex flex-col items-center gap-4 outline-none border rounded-lg p-8 w-full max-w-md transition-colors duration-200 ${
+      className={`bg-white dark:bg-transparent flex flex-col items-center gap-4 outline-none border rounded-lg p-8 w-full max-w-md transition-colors duration-200 ${
         feedback === 'correct'
           ? 'border-green-500'
           : feedback === 'wrong'

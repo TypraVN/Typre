@@ -174,8 +174,8 @@ function TouchTypingInput({
   )
 }
 
-// Nền khung code luôn trùng nền trang (xem index.css) để hai khối hoà làm một.
-const CODE_BG: Record<UiMode, string> = { dark: '#1f1f1f', light: '#ffffff' }
+// Nền sáng làm chữ mờ chìm nhanh hơn nền tối nên phần chưa gõ phải đậm hơn.
+const PENDING_OPACITY = 'opacity-[0.68] dark:opacity-40'
 
 // Màu dự phòng khi theme chưa nạp xong hoặc token không có màu riêng.
 const FALLBACK_FG: Record<UiMode, string> = { dark: '#e4e4e7', light: '#27272a' }
@@ -228,7 +228,7 @@ const Char = memo(function Char({
   if (status === 'incorrect') {
     style = INCORRECT[uiMode]
   } else if (status === 'pending') {
-    className += ' opacity-40'
+    className += ` ${PENDING_OPACITY}`
   }
 
   return (
@@ -366,7 +366,6 @@ export const CodeEditorDisplay = forwardRef<HTMLDivElement, CodeEditorDisplayPro
         onKeyDown={onKeyDown}
         style={{
           lineHeight: `${LINE_HEIGHT}px`,
-          backgroundColor: CODE_BG[uiMode],
           // TẮT ligature. JetBrains Mono gộp `=>` thành `⇒`, `!=` thành `≠`...
           // App vẽ từng ký tự 1 span nên ligature làm ký tự hiển thị sai lệch khi
           // gõ tới giữa cặp (user báo "gõ dấu = thì bị mất dấu ="). App luyện gõ
@@ -387,7 +386,7 @@ export const CodeEditorDisplay = forwardRef<HTMLDivElement, CodeEditorDisplayPro
           `text-base sm:text-lg`: 18px trên điện thoại chỉ vừa ~25 ký tự một dòng, dòng code
           nào cũng gãy vụn. 16px vẫn là cỡ đọc thoải mái.
         */
-        className="relative min-w-0 max-w-full font-mono text-base sm:text-lg whitespace-pre-wrap [overflow-wrap:anywhere] outline-none rounded-lg p-4 animate-fade-in"
+        className="code-sheet bg-white dark:bg-page relative min-w-0 max-w-full font-mono text-base sm:text-lg whitespace-pre-wrap [overflow-wrap:anywhere] outline-none rounded-lg p-4 animate-fade-in"
       >
         {chars.map((char, i) => (
           <Char

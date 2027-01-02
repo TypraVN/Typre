@@ -15,7 +15,6 @@ const PAD_TOP = 12
 const PAD_BOTTOM = 22
 const PAD_LEFT = 24
 const PAD_RIGHT = 8
-const LINE_COLOR = '#fb923c'
 
 const RANGES = [7, 30, 90] as const
 type Range = (typeof RANGES)[number]
@@ -60,9 +59,10 @@ export function ProgressChart({ daily, t }: ProgressChartProps) {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
   const isDark = useUiThemeStore((s) => s.mode === 'dark')
 
-  const surface = isDark ? '#18181b' : '#ffffff'
-  const gridColor = isDark ? '#3f3f46' : '#e4e4e7'
-  const axisTextColor = '#71717a'
+  const lineColor = isDark ? '#fb923c' : '#ea580c'
+  const surface = isDark ? '#18181b' : '#f7f2e8'
+  const gridColor = isDark ? '#3f3f46' : '#ddd2bf'
+  const axisTextColor = isDark ? '#71717a' : '#5c5247'
 
   const points = useMemo(() => dailySeries(daily, range), [daily, range])
 
@@ -169,7 +169,7 @@ export function ProgressChart({ daily, t }: ProgressChartProps) {
             if (segment.length === 1) {
               const { point, index } = segment[0]
               return (
-                <circle key={key} cx={xAt(index)} cy={yAt(point.avgWpm)} r={2.5} fill={LINE_COLOR} />
+                <circle key={key} cx={xAt(index)} cy={yAt(point.avgWpm)} r={2.5} fill={lineColor} />
               )
             }
 
@@ -182,7 +182,7 @@ export function ProgressChart({ daily, t }: ProgressChartProps) {
                 key={key}
                 d={d}
                 fill="none"
-                stroke={LINE_COLOR}
+                stroke={lineColor}
                 strokeWidth={2}
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -208,7 +208,7 @@ export function ProgressChart({ daily, t }: ProgressChartProps) {
             return (
               <g key={point.dateKey}>
                 <circle cx={xAt(i)} cy={yAt(point.avgWpm)} r={5} fill={surface} />
-                <circle cx={xAt(i)} cy={yAt(point.avgWpm)} r={3} fill={LINE_COLOR} />
+                <circle cx={xAt(i)} cy={yAt(point.avgWpm)} r={3} fill={lineColor} />
               </g>
             )
           })}

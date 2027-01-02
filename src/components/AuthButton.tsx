@@ -35,7 +35,7 @@ interface AuthButtonProps {
 }
 
 const BTN =
-  'px-3 py-1 text-sm rounded border cursor-pointer transition-colors duration-150 border-zinc-300 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-500'
+  'px-3 py-1 text-sm rounded border cursor-pointer transition-colors duration-150 dark:bg-zinc-900 border-zinc-300 dark:border-transparent text-zinc-500 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-500'
 
 export function AuthButton({ user, loading, languages, timeLimits, t }: AuthButtonProps) {
   const [open, setOpen] = useState(false)

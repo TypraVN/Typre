@@ -49,7 +49,7 @@ export function PublicProfileView({ username, onBack, t }: PublicProfileViewProp
   const topWpm = bests.reduce((max, row) => (row.wpm > max ? row.wpm : max), 0)
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#1f1f1f] text-zinc-900 dark:text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-page text-zinc-900 dark:text-zinc-100 flex flex-col">
       <header className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-zinc-200 dark:border-zinc-800">
         <Logo size="sm" onClick={onBack} title={t.backToApp} />
         <button
